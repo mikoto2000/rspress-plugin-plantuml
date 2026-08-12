@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import {
   initializePlantUmlCore,
   withPlantUmlEnvironment,
@@ -24,7 +25,7 @@ export function createRenderer(engine: PlantUmlEngine): PlantUmlRenderer {
       if (!result) {
         result = engine(source).then(svg => {
           assertNoErrorDiagram(svg);
-          return sanitizeSvg(svg);
+          return svgToPngDataUrl(sanitizeSvg(svg));
         });
         cache.set(key, result);
         result.catch(() => cache.delete(key));
@@ -35,6 +36,14 @@ export function createRenderer(engine: PlantUmlEngine): PlantUmlRenderer {
       cache.clear();
     },
   };
+}
+
+export async function svgToPngDataUrl(svg: string): Promise<string> {
+  const image = await loadImage(Buffer.from(svg));
+  const canvas = createCanvas(image.width, image.height);
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0);
+  return canvas.toDataURL('image/png');
 }
 
 function assertNoErrorDiagram(svg: string): void {

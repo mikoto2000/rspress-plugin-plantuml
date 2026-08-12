@@ -1,7 +1,7 @@
 {
   "name": "rspress-plugin-plantuml",
   "version": "0.1.0",
-  "description": "Render PlantUML code blocks as inline SVG during Rspress builds",
+  "description": "Render PlantUML code blocks as PNG data URLs during Rspress builds",
   "type": "module",
   "exports": {
     ".": {
@@ -25,7 +25,7 @@
     "rspress",
     "plantuml",
     "remark",
-    "svg"
+    "png"
   ],
   "license": "MIT",
   "engines": {

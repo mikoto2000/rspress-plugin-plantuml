@@ -40,10 +40,10 @@ async function transformChildren(
     if (child.type === 'code' && (child as Code).lang === 'plantuml') {
       const code = child as Code;
       try {
-        const svg = await render(code.value);
+        const dataUrl = await render(code.value);
         parent.children[index] = {
           type: 'html',
-          value: `<div class="rspress-plantuml">${svg}</div>`,
+          value: `<img class="rspress-plantuml" src="${dataUrl}" alt="PlantUML diagram" />`,
         };
       } catch (error) {
         const location = formatLocation(file, code);
