@@ -36,9 +36,9 @@ describe('Rspress integration', () => {
     const html = await readFile(new URL('./index.html', outputDirectory), 'utf8');
 
     expect(html.match(/class="rspress-plantuml"/g)).toHaveLength(2);
-    expect(html).toMatch(
-      /<img class="rspress-plantuml" src="data:image\/png;base64,[A-Za-z0-9+/=]+"/,
-    );
+    expect(html).toMatch(/class="rspress-plantuml"><svg[\s>]/);
+    expect(html).toContain('First diagram');
+    expect(html).toContain('Second diagram');
     expect(html).toContain('OrdinaryCodeBlock');
     expect(html).not.toContain('@startuml');
   }, 120_000);

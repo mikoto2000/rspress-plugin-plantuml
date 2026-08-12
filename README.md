@@ -1,6 +1,6 @@
 # rspress-plugin-plantuml
 
-Render fenced `plantuml` blocks as PNG data URLs while Rspress compiles Markdown.
+Render fenced `plantuml` blocks as inline SVG while Rspress compiles Markdown.
 Rendering is performed by the JavaScript-only [`@plantuml/core`](https://www.npmjs.com/package/@plantuml/core)
 engine during `rspress dev` and `rspress build`; no PlantUML renderer is shipped
 to the browser.
@@ -42,8 +42,7 @@ Bob --> Alice: Hi
 ```
 ````
 
-The fenced block is replaced at compile time with an `<img>` whose `src` is a
-`data:image/png;base64,...` URL.
+The fenced block is replaced at compile time with a sanitized inline `<svg>`.
 Other fenced languages are left unchanged. Rendered results are cached in
 memory by a SHA-256 hash of the source for the lifetime of the Rspress process.
 
@@ -68,7 +67,6 @@ fall back to Java, a server, or external commands.
 
 ## Security
 
-The SVG returned by `@plantuml/core` is only an intermediate build artifact. It
-is sanitized and rasterized to PNG before insertion, so generated SVG markup is
-not embedded in the page. Failed renderings are never silently retained as code
-blocks.
+Generated SVG is parsed before insertion. Script-capable elements, event-handler
+attributes, and `javascript:`, `vbscript:`, or `data:` URL attributes are
+removed. Failed renderings are never silently retained as code blocks.

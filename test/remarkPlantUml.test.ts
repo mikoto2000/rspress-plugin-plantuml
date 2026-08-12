@@ -12,19 +12,19 @@ async function transform(markdown: string, renderer: (source: string) => Promise
 
 describe('remarkPlantUml', () => {
   it('replaces a plantuml code block with inline SVG', async () => {
-    const renderer = vi.fn(async () => 'data:image/png;base64,diagram');
+    const renderer = vi.fn(async () => '<svg><text>diagram</text></svg>');
     const tree = await transform('```plantuml\nAlice -> Bob\n```', renderer);
 
     expect(tree.children[0]).toEqual({
       type: 'html',
       value:
-        '<img class="rspress-plantuml" src="data:image/png;base64,diagram" alt="PlantUML diagram" />',
+        '<div class="rspress-plantuml"><svg><text>diagram</text></svg></div>',
     });
     expect(renderer).toHaveBeenCalledWith('Alice -> Bob');
   });
 
   it('leaves other fenced code blocks unchanged', async () => {
-    const renderer = vi.fn(async () => 'data:image/png;base64,diagram');
+    const renderer = vi.fn(async () => '<svg />');
     const tree = await transform('```java\nclass Example {}\n```', renderer);
 
     expect(tree.children[0]).toMatchObject({
@@ -36,7 +36,7 @@ describe('remarkPlantUml', () => {
   });
 
   it('renders every PlantUML block in a document', async () => {
-    const renderer = vi.fn(async source => `data:image/png;base64,${source}`);
+    const renderer = vi.fn(async source => `<svg><text>${source}</text></svg>`);
     const tree = await transform(
       '```plantuml\nfirst\n```\n\ntext\n\n```plantuml\nsecond\n```',
       renderer,
