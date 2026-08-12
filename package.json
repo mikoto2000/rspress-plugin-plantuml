@@ -1,7 +1,7 @@
 {
   "name": "rspress-plugin-plantuml",
   "version": "0.1.0",
-  "description": "Render PlantUML code blocks as inline SVG during Rspress builds",
+  "description": "Render PlantUML code blocks as inline SVG in Rspress pages",
   "type": "module",
   "exports": {
     ".": {
@@ -32,10 +32,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@napi-rs/canvas": "^1.0.5",
     "@plantuml/core": "^1.2026.6",
     "@types/mdast": "^4.0.4",
-    "linkedom": "^0.18.13",
     "unified": "^11.0.0"
   },
   "peerDependencies": {
@@ -44,6 +42,7 @@
   "devDependencies": {
     "@rspress/core": "^2.0.19",
     "@types/node": "^24.0.0",
+    "linkedom": "^0.18.13",
     "remark-parse": "^11.0.0",
     "typescript": "^5.9.0",
     "vitest": "^4.1.10"
