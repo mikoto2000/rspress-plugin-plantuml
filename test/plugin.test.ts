@@ -9,4 +9,12 @@ describe('pluginPlantUml', () => {
     expect(plugin.name).toBe('rspress-plugin-plantuml');
     expect(plugin.markdown?.remarkPlugins).toContain(remarkPlantUml);
   });
+
+  it('registers the browser renderer as a global UI component', () => {
+    const plugin = pluginPlantUml();
+
+    expect(plugin.globalUIComponents).toEqual([
+      expect.stringMatching(/PlantUmlClient\.js$/),
+    ]);
+  });
 });

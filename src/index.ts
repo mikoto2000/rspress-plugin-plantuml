@@ -1,4 +1,5 @@
 import type { RspressPlugin } from '@rspress/core';
+import { fileURLToPath } from 'node:url';
 import { remarkPlantUml } from './remarkPlantUml.js';
 
 export { remarkPlantUml } from './remarkPlantUml.js';
@@ -9,5 +10,8 @@ export function pluginPlantUml(): RspressPlugin {
     markdown: {
       remarkPlugins: [remarkPlantUml],
     },
+    globalUIComponents: [
+      fileURLToPath(new URL('./PlantUmlClient.js', import.meta.url)),
+    ],
   };
 }
