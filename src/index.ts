@@ -13,5 +13,6 @@ export function pluginPlantUml(): RspressPlugin {
     globalUIComponents: [
       fileURLToPath(new URL('./PlantUmlClient.js', import.meta.url)),
     ],
+    globalStyles: fileURLToPath(new URL('../plantuml.css', import.meta.url)),
   };
 }

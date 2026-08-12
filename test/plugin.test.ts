@@ -17,4 +17,10 @@ describe('pluginPlantUml', () => {
       expect.stringMatching(/PlantUmlClient\.js$/),
     ]);
   });
+
+  it('registers styles that isolate SVG text metrics from the Rspress theme', () => {
+    const plugin = pluginPlantUml();
+
+    expect(plugin.globalStyles).toMatch(/plantuml\.css$/);
+  });
 });
