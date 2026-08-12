@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { pluginPlantUml } from '../src/index.js';
 import { remarkPlantUml } from '../src/remarkPlantUml.js';
 
@@ -22,5 +23,13 @@ describe('pluginPlantUml', () => {
     const plugin = pluginPlantUml();
 
     expect(plugin.globalStyles).toMatch(/plantuml\.css$/);
+  });
+
+  it('moves SVG text down to compensate for the browser font baseline', () => {
+    const css = readFileSync(new URL('../plantuml.css', import.meta.url), 'utf8');
+
+    expect(css).toMatch(
+      /\.rspress-plantuml svg text\s*{[^}]*transform:\s*translateY\(0\.15em\)/s,
+    );
   });
 });
