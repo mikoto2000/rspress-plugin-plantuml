@@ -17,7 +17,8 @@ describe('remarkPlantUml', () => {
 
     expect(tree.children[0]).toEqual({
       type: 'html',
-      value: '<svg><text>diagram</text></svg>',
+      value:
+        '<div class="rspress-plantuml"><svg><text>diagram</text></svg></div>',
     });
     expect(renderer).toHaveBeenCalledWith('Alice -> Bob');
   });

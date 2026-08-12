@@ -6,12 +6,38 @@ import { parseHTML } from 'linkedom';
 
 const require = createRequire(import.meta.url);
 let initialization: Promise<void> | undefined;
+let renderQueue = Promise.resolve();
 
 type MutableGlobal = Record<string, unknown>;
 
 export function initializePlantUmlCore(): Promise<void> {
   initialization ??= initialize();
   return initialization;
+}
+
+export async function withPlantUmlEnvironment<T>(
+  callback: () => Promise<T>,
+): Promise<T> {
+  const previous = renderQueue;
+  let release!: () => void;
+  renderQueue = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  await previous;
+
+  const globals = globalThis as unknown as MutableGlobal;
+  const saved = new Map<string, unknown>();
+  for (const key of ['window', 'document', 'XMLSerializer']) {
+    saved.set(key, globals[key]);
+  }
+
+  installDomGlobals(globals);
+  try {
+    return await callback();
+  } finally {
+    for (const [key, value] of saved) restoreGlobal(globals, key, value);
+    release();
+  }
 }
 
 async function initialize(): Promise<void> {
@@ -32,9 +58,10 @@ async function initialize(): Promise<void> {
     restoreGlobal(globals, '__filename', previousFilename);
   }
 
-  const { document, Element } = parseHTML(
-    '<!doctype html><html><body></body></html>',
-  );
+}
+
+function installDomGlobals(globals: MutableGlobal): void {
+  const { document, Element } = parseHTML('<!doctype html><html><body></body></html>');
   const createElement = document.createElement.bind(document);
   document.createElement = ((name: string, options?: ElementCreationOptions) =>
     name.toLowerCase() === 'canvas'
@@ -58,9 +85,9 @@ async function initialize(): Promise<void> {
     };
   };
 
-  globals.window ??= globalThis;
-  globals.document ??= document;
-  globals.XMLSerializer ??= class XMLSerializer {
+  globals.window = globalThis;
+  globals.document = document;
+  globals.XMLSerializer = class XMLSerializer {
     serializeToString(node: { toString(): string }): string {
       return node.toString();
     }

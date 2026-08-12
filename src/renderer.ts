@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
-import { initializePlantUmlCore } from './nodeAdapter.js';
+import {
+  initializePlantUmlCore,
+  withPlantUmlEnvironment,
+} from './nodeAdapter.js';
 import { sanitizeSvg } from './sanitizeSvg.js';
 
 export type PlantUmlEngine = (source: string) => Promise<string>;
@@ -56,11 +59,14 @@ async function renderWithPlantUmlCore(source: string): Promise<string> {
   try {
     await initializePlantUmlCore();
     const { renderToString } = await import('@plantuml/core');
-    return await new Promise<string>((resolve, reject) => {
-      renderToString(source.split(/\r?\n/), resolve, message => {
-        reject(new Error(String(message)));
-      });
-    });
+    return await withPlantUmlEnvironment(
+      () =>
+        new Promise<string>((resolve, reject) => {
+          renderToString(source.split(/\r?\n/), resolve, message => {
+            reject(new Error(String(message)));
+          });
+        }),
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`PlantUML rendering failed: ${message}`, { cause: error });

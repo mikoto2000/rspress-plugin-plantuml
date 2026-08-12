@@ -34,19 +34,18 @@
   "dependencies": {
     "@napi-rs/canvas": "^1.0.5",
     "@plantuml/core": "^1.2026.6",
-    "linkedom": "^0.18.13"
+    "@types/mdast": "^4.0.4",
+    "linkedom": "^0.18.13",
+    "unified": "^11.0.0"
   },
   "peerDependencies": {
     "@rspress/core": "^2.0.0"
   },
   "devDependencies": {
     "@rspress/core": "^2.0.19",
-    "@types/hast": "^3.0.4",
-    "@types/mdast": "^4.0.4",
     "@types/node": "^24.0.0",
     "remark-parse": "^11.0.0",
     "typescript": "^5.9.0",
-    "unified": "^11.0.0",
     "vitest": "^4.1.10"
   }
 }

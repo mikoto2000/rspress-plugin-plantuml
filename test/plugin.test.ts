@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest';
+import { pluginPlantUml } from '../src/index.js';
+import { remarkPlantUml } from '../src/remarkPlantUml.js';
+
+describe('pluginPlantUml', () => {
+  it('registers the PlantUML remark transformer with Rspress', () => {
+    const plugin = pluginPlantUml();
+
+    expect(plugin.name).toBe('rspress-plugin-plantuml');
+    expect(plugin.markdown?.remarkPlugins).toContain(remarkPlantUml);
+  });
+});

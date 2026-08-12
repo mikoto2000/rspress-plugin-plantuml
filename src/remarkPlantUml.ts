@@ -1,19 +1,28 @@
 import type { Code, Root } from 'mdast';
 import type { Plugin } from 'unified';
 import type { VFile } from 'vfile';
-import { renderPlantUml } from './renderer.js';
 
 export interface RemarkPlantUmlOptions {
   renderer?: (source: string) => Promise<string>;
 }
 
 export const remarkPlantUml: Plugin<[RemarkPlantUmlOptions?], Root> = options => {
-  const render = options?.renderer ?? renderPlantUml;
+  const render = options?.renderer ?? defaultRenderer;
 
   return async (tree, file) => {
     await transformChildren(tree, file, render);
   };
 };
+
+async function defaultRenderer(source: string): Promise<string> {
+  // Rspress also analyzes its config graph for browser builds. Keeping this
+  // Node-only module external prevents Canvas and node:* modules from leaking
+  // into the client bundle; the transformer itself only runs during MDX build.
+  const { renderPlantUml } = await import(
+    /* webpackIgnore: true */ './renderer.js'
+  );
+  return renderPlantUml(source);
+}
 
 async function transformChildren(
   parent: { children?: unknown[] },
@@ -32,7 +41,10 @@ async function transformChildren(
       const code = child as Code;
       try {
         const svg = await render(code.value);
-        parent.children[index] = { type: 'html', value: svg };
+        parent.children[index] = {
+          type: 'html',
+          value: `<div class="rspress-plantuml">${svg}</div>`,
+        };
       } catch (error) {
         const location = formatLocation(file, code);
         const detail = error instanceof Error ? error.message : String(error);
