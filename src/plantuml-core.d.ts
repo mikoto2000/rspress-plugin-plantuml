@@ -5,3 +5,5 @@ declare module '@plantuml/core' {
     onError: (message: string) => void,
   ): void;
 }
+
+declare module '@plantuml/core/viz-global.js';

@@ -1,0 +1,45 @@
+import { parseHTML } from 'linkedom';
+import { describe, expect, it, vi } from 'vitest';
+import { renderPlantUmlElements } from '../src/clientRenderer.js';
+
+describe('client PlantUML renderer', () => {
+  it('renders placeholder source into the element on the page', async () => {
+    const { document } = parseHTML(
+      '<div class="rspress-plantuml" data-plantuml-source="Alice -&gt; Bob"></div>',
+    );
+    const engine = vi.fn(async () => '<svg><text>Alice</text></svg>');
+
+    await renderPlantUmlElements(document, engine);
+
+    const element = document.querySelector('.rspress-plantuml');
+    expect(engine).toHaveBeenCalledWith('Alice -> Bob');
+    expect(element?.innerHTML).toBe('<svg><text>Alice</text></svg>');
+    expect(element?.getAttribute('data-plantuml-rendered')).toBe('true');
+  });
+
+  it('does not render an already processed placeholder again', async () => {
+    const { document } = parseHTML(
+      '<div data-plantuml-source="diagram" data-plantuml-rendered="true"></div>',
+    );
+    const engine = vi.fn(async () => '<svg />');
+
+    await renderPlantUmlElements(document, engine);
+
+    expect(engine).not.toHaveBeenCalled();
+  });
+
+  it('shows a useful message when client rendering fails', async () => {
+    const { document } = parseHTML(
+      '<div class="rspress-plantuml" data-plantuml-source="broken"></div>',
+    );
+    const engine = vi.fn(async () => {
+      throw new Error('syntax error');
+    });
+
+    await renderPlantUmlElements(document, engine);
+
+    const element = document.querySelector('.rspress-plantuml');
+    expect(element?.textContent).toContain('PlantUML rendering failed: syntax error');
+    expect(element?.getAttribute('data-plantuml-rendered')).toBe('error');
+  });
+});
