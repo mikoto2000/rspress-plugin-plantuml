@@ -1,58 +1,50 @@
 import type { Root } from 'mdast';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { remarkPlantUml } from '../src/remarkPlantUml.js';
 
-async function transform(markdown: string, renderer: (source: string) => Promise<string>) {
-  const processor = unified().use(remarkParse).use(remarkPlantUml, { renderer });
+async function transform(markdown: string) {
+  const processor = unified().use(remarkParse).use(remarkPlantUml);
   const tree = processor.parse(markdown);
   return (await processor.run(tree, { path: 'docs/example.md' })) as Root;
 }
 
 describe('remarkPlantUml', () => {
-  it('replaces a plantuml code block with inline SVG', async () => {
-    const renderer = vi.fn(async () => '<svg><text>diagram</text></svg>');
-    const tree = await transform('```plantuml\nAlice -> Bob\n```', renderer);
+  it('replaces a plantuml code block with a client-rendered placeholder', async () => {
+    const tree = await transform('```plantuml\nAlice -> Bob\n```');
 
     expect(tree.children[0]).toEqual({
       type: 'html',
-      value:
-        '<div class="rspress-plantuml"><svg><text>diagram</text></svg></div>',
+      value: '<div class="rspress-plantuml" data-plantuml-source="Alice -&gt; Bob"></div>',
     });
-    expect(renderer).toHaveBeenCalledWith('Alice -> Bob');
   });
 
   it('leaves other fenced code blocks unchanged', async () => {
-    const renderer = vi.fn(async () => '<svg />');
-    const tree = await transform('```java\nclass Example {}\n```', renderer);
+    const tree = await transform('```java\nclass Example {}\n```');
 
     expect(tree.children[0]).toMatchObject({
       type: 'code',
       lang: 'java',
       value: 'class Example {}',
     });
-    expect(renderer).not.toHaveBeenCalled();
   });
 
-  it('renders every PlantUML block in a document', async () => {
-    const renderer = vi.fn(async source => `<svg><text>${source}</text></svg>`);
+  it('creates a placeholder for every PlantUML block in a document', async () => {
     const tree = await transform(
       '```plantuml\nfirst\n```\n\ntext\n\n```plantuml\nsecond\n```',
-      renderer,
     );
 
     expect(tree.children.filter(node => node.type === 'html')).toHaveLength(2);
-    expect(renderer).toHaveBeenCalledTimes(2);
   });
 
-  it('adds the Markdown path and line when rendering fails', async () => {
-    const renderer = vi.fn(async () => {
-      throw new Error('syntax error');
-    });
+  it('escapes source text before placing it in an HTML attribute', async () => {
+    const tree = await transform('```plantuml\nA --> B: "<&\'"\n```');
 
-    await expect(transform('```plantuml\nbad\n```', renderer)).rejects.toThrow(
-      /PlantUML rendering failed in .*docs[\\/]example\.md:1: syntax error/,
-    );
+    expect(tree.children[0]).toEqual({
+      type: 'html',
+      value:
+        '<div class="rspress-plantuml" data-plantuml-source="A --&gt; B: &quot;&lt;&amp;&#39;&quot;"></div>',
+    });
   });
 });
