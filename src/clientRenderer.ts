@@ -1,6 +1,7 @@
 export type ClientPlantUmlEngine = (source: string) => Promise<string>;
 
 type PlantUmlRoot = Pick<Document, 'querySelectorAll'>;
+type MutationSubscription = (callback: () => void) => () => void;
 
 export async function renderPlantUmlElements(
   root: PlantUmlRoot,
@@ -11,6 +12,23 @@ export async function renderPlantUmlElements(
   );
 
   await Promise.all([...elements].map(element => renderElement(element, engine)));
+}
+
+export function startPlantUmlRenderer(
+  root: Document,
+  engine: ClientPlantUmlEngine = renderWithPlantUmlCore,
+  subscribe: MutationSubscription = subscribeToDomMutations,
+): () => void {
+  void renderPlantUmlElements(root, engine);
+  return subscribe(() => {
+    void renderPlantUmlElements(root, engine);
+  });
+}
+
+function subscribeToDomMutations(callback: () => void): () => void {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  return () => observer.disconnect();
 }
 
 async function renderElement(

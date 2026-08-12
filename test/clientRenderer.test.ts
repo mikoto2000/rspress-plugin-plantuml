@@ -1,6 +1,9 @@
 import { parseHTML } from 'linkedom';
 import { describe, expect, it, vi } from 'vitest';
-import { renderPlantUmlElements } from '../src/clientRenderer.js';
+import {
+  renderPlantUmlElements,
+  startPlantUmlRenderer,
+} from '../src/clientRenderer.js';
 
 describe('client PlantUML renderer', () => {
   it('renders placeholder source into the element on the page', async () => {
@@ -41,5 +44,26 @@ describe('client PlantUML renderer', () => {
     const element = document.querySelector('.rspress-plantuml');
     expect(element?.textContent).toContain('PlantUML rendering failed: syntax error');
     expect(element?.getAttribute('data-plantuml-rendered')).toBe('error');
+  });
+
+  it('renders placeholders added after client-side navigation', async () => {
+    const { document } = parseHTML('<main></main>');
+    const engine = vi.fn(async source => `<svg><text>${source}</text></svg>`);
+    let notifyMutation = () => {};
+    const observe = vi.fn((callback: () => void) => {
+      notifyMutation = callback;
+      return () => {};
+    });
+    startPlantUmlRenderer(document, engine, observe);
+
+    document.querySelector('main')?.insertAdjacentHTML(
+      'beforeend',
+      '<div data-plantuml-source="new diagram"></div>',
+    );
+    notifyMutation();
+    await vi.waitFor(() => expect(engine).toHaveBeenCalledWith('new diagram'));
+
+    expect(observe).toHaveBeenCalledOnce();
+    expect(document.querySelector('svg')?.textContent).toBe('new diagram');
   });
 });
