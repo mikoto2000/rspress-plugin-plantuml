@@ -29,7 +29,7 @@ describe('pluginPlantUml', () => {
     const css = readFileSync(new URL('../plantuml.css', import.meta.url), 'utf8');
 
     expect(css).toMatch(
-      /\.rspress-plantuml svg text\s*{[^}]*transform:\s*translateY\(0\.15em\)/s,
+      /\.rspress-plantuml svg text:not\(\[dominant-baseline\]\)\s*{[^}]*transform:\s*translateY\(0\.15em\)/s,
     );
   });
 });
