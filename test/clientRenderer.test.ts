@@ -69,6 +69,22 @@ describe('client PlantUML renderer', () => {
     expect(element?.getAttribute('data-plantuml-rendered')).toBe('error');
   });
 
+  it('removes executable content before inserting client-rendered SVG', async () => {
+    const { document } = parseHTML(
+      '<div class="rspress-plantuml" data-plantuml-source="diagram"></div>',
+    );
+    const engine = vi.fn(
+      async () =>
+        '<svg onload="run()"><script>run()</script><a href="javascript:run()">x</a></svg>',
+    );
+
+    await renderPlantUmlElements(document, engine);
+
+    expect(document.querySelector('.rspress-plantuml')?.innerHTML).not.toMatch(
+      /onload|<script|javascript:/i,
+    );
+  });
+
   it('renders placeholders added after client-side navigation', async () => {
     const { document } = parseHTML('<main></main>');
     const engine = vi.fn(async source => `<svg><text>${source}</text></svg>`);

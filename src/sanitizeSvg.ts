@@ -1,11 +1,13 @@
-import { parseHTML } from 'linkedom';
-
 const blockedElements = 'script, foreignObject, iframe, object, embed';
 const urlAttributes = new Set(['href', 'xlink:href', 'src']);
 
-export function sanitizeSvg(svgSource: string): string {
-  const { document } = parseHTML(svgSource);
-  const svg = document.querySelector('svg');
+export function sanitizeSvg(
+  svgSource: string,
+  documentObject: Document = document,
+): string {
+  const container = documentObject.createElement('div');
+  container.innerHTML = svgSource;
+  const svg = container.querySelector('svg');
   if (!svg) {
     throw new Error('PlantUML renderer returned content without an SVG element');
   }

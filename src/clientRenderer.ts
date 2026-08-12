@@ -55,7 +55,7 @@ async function renderElement(
 
   element.dataset.plantumlRendered = 'pending';
   try {
-    element.innerHTML = await engine(source);
+    element.innerHTML = sanitizeSvg(await engine(source), element.ownerDocument);
     element.dataset.plantumlRendered = 'true';
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
@@ -73,3 +73,4 @@ async function renderWithPlantUmlCore(source: string): Promise<string> {
     });
   });
 }
+import { sanitizeSvg } from './sanitizeSvg.js';
