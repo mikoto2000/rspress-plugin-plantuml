@@ -30,5 +30,5 @@ export function sanitizeSvg(
     }
   }
 
-  return svg.toString();
+  return svg.outerHTML;
 }
