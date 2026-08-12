@@ -1,25 +1,26 @@
 # rspress-plugin-plantuml
 
-Render fenced `plantuml` blocks as inline SVG when an Rspress page is displayed.
-Rendering is performed by the JavaScript-only [`@plantuml/core`](https://www.npmjs.com/package/@plantuml/core)
-engine in the browser; the Rspress build does not render diagrams.
+Rspress のページ表示時に、`plantuml` のフェンス付きコードブロックをインライン
+SVG として描画するプラグインです。描画には JavaScript のみで動作する
+[`@plantuml/core`](https://www.npmjs.com/package/@plantuml/core) を使用します。
+Rspress のビルド時には図を描画せず、ブラウザー上で描画します。
 
-## Requirements
+## 動作要件
 
-- Node.js 20 or newer
+- Node.js 20 以降
 - Rspress 2
 
-Java, a PlantUML JAR, an OS-installed Graphviz executable, and a PlantUML
-Server are **not required**. `@plantuml/core` includes its JavaScript Graphviz
-layout engine.
+Java、PlantUML JAR、OS にインストールした Graphviz、および PlantUML Server は
+**不要**です。`@plantuml/core` には JavaScript 版の Graphviz レイアウトエンジンが
+含まれています。
 
-## Install
+## インストール
 
 ```bash
 npm install rspress-plugin-plantuml
 ```
 
-## Configure Rspress
+## Rspress の設定
 
 ```ts
 import { defineConfig } from '@rspress/core';
@@ -30,7 +31,7 @@ export default defineConfig({
 });
 ```
 
-## Write a diagram
+## 図の記述
 
 ````markdown
 ```plantuml
@@ -41,31 +42,32 @@ Bob --> Alice: Hi
 ```
 ````
 
-The fenced block becomes a placeholder at compile time. When the page is
-displayed, the browser renders it into a sanitized inline `<svg>`. Other fenced
-languages are left unchanged. Client-side navigation is observed, so diagrams
-on subsequently visited pages are rendered as well.
+フェンス付きコードブロックは、コンパイル時にプレースホルダーへ変換されます。
+ページが表示されると、ブラウザーがサニタイズ済みのインライン `<svg>` として
+描画します。ほかの言語のフェンス付きコードブロックは変更しません。
+クライアントサイドのページ遷移も監視するため、遷移先の図も描画されます。
 
-Because rendering happens in the browser, invalid syntax does not fail the
-Rspress build. Rendering failures are shown in the diagram's place on the page.
+描画はブラウザー上で行われるため、PlantUML の構文が不正でも Rspress のビルドは
+失敗しません。描画に失敗した場合は、図の代わりにエラーメッセージを表示します。
 
-## Includes, sprites, and themes
+## include、スプライト、テーマ
 
-This plugin intentionally provides no file-system or network include adapter:
+このプラグインは、ファイルシステムやネットワークからリソースを読み込むための
+アダプターを意図的に提供していません。
 
-- `!include` does not read arbitrary files from the project.
-- `!includeurl` does not make HTTP requests.
-- The optional heavyweight sprite libraries are not shipped in the current
-  `@plantuml/core` npm package. Inline sprite definitions remain engine syntax.
-- Themes and standard-library items are limited to resources compiled or
-  bundled by the installed `@plantuml/core` version.
+- `!include` でプロジェクト内の任意のファイルを読み込むことはできません。
+- `!includeurl` による HTTP リクエストは行いません。
+- 現在の `@plantuml/core` npm パッケージには、容量の大きいオプションの
+  スプライトライブラリは含まれていません。インラインのスプライト定義は
+  エンジンの構文として利用できます。
+- テーマと標準ライブラリは、インストールされた `@plantuml/core` にコンパイル済み、
+  または同梱されているリソースに限られます。
 
-If a requested resource is unavailable, rendering fails; the plugin does not
-fall back to Java, a server, or external commands.
+要求されたリソースを利用できない場合は描画に失敗します。Java、サーバー、外部
+コマンドへフォールバックすることはありません。
 
-## Security
+## セキュリティ
 
-Generated SVG is parsed in the browser before insertion. Script-capable
-elements, event-handler attributes, and `javascript:`, `vbscript:`, or `data:`
-URL attributes are removed. Failed renderings are never silently retained as
-code blocks.
+生成された SVG は、挿入前にブラウザー上で解析します。スクリプトを実行できる
+要素、イベントハンドラー属性、および `javascript:`、`vbscript:`、`data:` の URL
+属性を除去します。描画に失敗したコードブロックを暗黙に残すことはありません。
