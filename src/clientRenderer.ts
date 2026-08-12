@@ -11,7 +11,9 @@ export async function renderPlantUmlElements(
     '[data-plantuml-source]:not([data-plantuml-rendered])',
   );
 
-  await Promise.all([...elements].map(element => renderElement(element, engine)));
+  for (const element of elements) {
+    await renderElement(element, engine);
+  }
 }
 
 export function startPlantUmlRenderer(
@@ -19,10 +21,23 @@ export function startPlantUmlRenderer(
   engine: ClientPlantUmlEngine = renderWithPlantUmlCore,
   subscribe: MutationSubscription = subscribeToDomMutations,
 ): () => void {
-  void renderPlantUmlElements(root, engine);
+  const sequentialEngine = serializeEngine(engine);
+  void renderPlantUmlElements(root, sequentialEngine);
   return subscribe(() => {
-    void renderPlantUmlElements(root, engine);
+    void renderPlantUmlElements(root, sequentialEngine);
   });
+}
+
+function serializeEngine(engine: ClientPlantUmlEngine): ClientPlantUmlEngine {
+  let queue = Promise.resolve();
+  return source => {
+    const result = queue.then(() => engine(source));
+    queue = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  };
 }
 
 function subscribeToDomMutations(callback: () => void): () => void {

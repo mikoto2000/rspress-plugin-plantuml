@@ -31,6 +31,29 @@ describe('client PlantUML renderer', () => {
     expect(engine).not.toHaveBeenCalled();
   });
 
+  it('renders diagrams sequentially because PlantUML core is stateful', async () => {
+    const { document } = parseHTML(
+      '<div data-plantuml-source="first"></div><div data-plantuml-source="second"></div>',
+    );
+    let active = 0;
+    let maximumConcurrency = 0;
+    const engine = vi.fn(async source => {
+      active += 1;
+      maximumConcurrency = Math.max(maximumConcurrency, active);
+      await new Promise(resolve => setTimeout(resolve, 1));
+      active -= 1;
+      return `<svg><text>${source}</text></svg>`;
+    });
+
+    await renderPlantUmlElements(document, engine);
+
+    expect(maximumConcurrency).toBe(1);
+    expect(engine.mock.calls.map(([source]) => source)).toEqual([
+      'first',
+      'second',
+    ]);
+  });
+
   it('shows a useful message when client rendering fails', async () => {
     const { document } = parseHTML(
       '<div class="rspress-plantuml" data-plantuml-source="broken"></div>',
