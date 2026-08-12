@@ -20,7 +20,7 @@ afterAll(async () => {
 });
 
 describe('Rspress integration', () => {
-  it('builds PlantUML blocks as inline SVG and preserves ordinary code', async () => {
+  it('builds PlantUML blocks as client placeholders and preserves ordinary code', async () => {
     await execFileAsync(
       process.execPath,
       [
@@ -36,10 +36,10 @@ describe('Rspress integration', () => {
     const html = await readFile(new URL('./index.html', outputDirectory), 'utf8');
 
     expect(html.match(/class="rspress-plantuml"/g)).toHaveLength(2);
-    expect(html).toMatch(/class="rspress-plantuml"><svg[\s>]/);
+    expect(html).toMatch(/class="rspress-plantuml" data-plantuml-source=/);
+    expect(html).not.toMatch(/class="rspress-plantuml"><svg[\s>]/);
     expect(html).toContain('First diagram');
     expect(html).toContain('Second diagram');
     expect(html).toContain('OrdinaryCodeBlock');
-    expect(html).not.toContain('@startuml');
   }, 120_000);
 });

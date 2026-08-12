@@ -1,9 +1,8 @@
 # rspress-plugin-plantuml
 
-Render fenced `plantuml` blocks as inline SVG while Rspress compiles Markdown.
+Render fenced `plantuml` blocks as inline SVG when an Rspress page is displayed.
 Rendering is performed by the JavaScript-only [`@plantuml/core`](https://www.npmjs.com/package/@plantuml/core)
-engine during `rspress dev` and `rspress build`; no PlantUML renderer is shipped
-to the browser.
+engine in the browser; the Rspress build does not render diagrams.
 
 ## Requirements
 
@@ -42,14 +41,13 @@ Bob --> Alice: Hi
 ```
 ````
 
-The fenced block is replaced at compile time with a sanitized inline `<svg>`.
-Other fenced languages are left unchanged. Rendered results are cached in
-memory by a SHA-256 hash of the source for the lifetime of the Rspress process.
+The fenced block becomes a placeholder at compile time. When the page is
+displayed, the browser renders it into a sanitized inline `<svg>`. Other fenced
+languages are left unchanged. Client-side navigation is observed, so diagrams
+on subsequently visited pages are rendered as well.
 
-Invalid syntax fails the Markdown build with the source Markdown path and line
-when Rspress provides them. Because `@plantuml/core` represents syntax failures
-as an SVG error diagram, the plugin recognizes that output and converts it into
-a build error.
+Because rendering happens in the browser, invalid syntax does not fail the
+Rspress build. Rendering failures are shown in the diagram's place on the page.
 
 ## Includes, sprites, and themes
 
@@ -67,6 +65,7 @@ fall back to Java, a server, or external commands.
 
 ## Security
 
-Generated SVG is parsed before insertion. Script-capable elements, event-handler
-attributes, and `javascript:`, `vbscript:`, or `data:` URL attributes are
-removed. Failed renderings are never silently retained as code blocks.
+Generated SVG is parsed in the browser before insertion. Script-capable
+elements, event-handler attributes, and `javascript:`, `vbscript:`, or `data:`
+URL attributes are removed. Failed renderings are never silently retained as
+code blocks.
