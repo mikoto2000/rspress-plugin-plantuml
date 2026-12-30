@@ -1,6 +1,6 @@
 {
   "name": "rspress-plugin-plantuml",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Render PlantUML code blocks as inline SVG in Rspress pages",
   "type": "module",
   "exports": {
