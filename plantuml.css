@@ -1,3 +1,8 @@
 .rspress-plantuml svg text:not([dominant-baseline]) {
   transform: translateY(0.15em);
 }
+
+html:has(.rspress-plantuml[data-plantuml-viewing]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
