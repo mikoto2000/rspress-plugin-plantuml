@@ -31,6 +31,20 @@ describe('client PlantUML renderer', () => {
     expect(engine).not.toHaveBeenCalled();
   });
 
+  it('does not render a placeholder twice when scans overlap', async () => {
+    const { document } = parseHTML(
+      '<div data-plantuml-source="first"></div><div data-plantuml-source="second"></div>',
+    );
+    const engine = vi.fn(async source => `<svg><text>${source}</text></svg>`);
+
+    await Promise.all([
+      renderPlantUmlElements(document, engine),
+      renderPlantUmlElements(document, engine),
+    ]);
+
+    expect(engine.mock.calls.map(([source]) => source)).toEqual(['first', 'second']);
+  });
+
   it('renders diagrams sequentially because PlantUML core is stateful', async () => {
     const { document } = parseHTML(
       '<div data-plantuml-source="first"></div><div data-plantuml-source="second"></div>',

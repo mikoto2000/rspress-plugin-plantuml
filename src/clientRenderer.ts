@@ -1,3 +1,6 @@
+import { attachDiagramViewer, closeDetachedViewer } from './diagramViewer.js';
+import { sanitizeSvg } from './sanitizeSvg.js';
+
 export type ClientPlantUmlEngine = (source: string) => Promise<string>;
 
 type PlantUmlRoot = Pick<Document, 'querySelectorAll'>;
@@ -24,6 +27,7 @@ export function startPlantUmlRenderer(
   const sequentialEngine = serializeEngine(engine);
   void renderPlantUmlElements(root, sequentialEngine);
   return subscribe(() => {
+    closeDetachedViewer(root);
     void renderPlantUmlElements(root, sequentialEngine);
   });
 }
@@ -51,7 +55,7 @@ async function renderElement(
   engine: ClientPlantUmlEngine,
 ): Promise<void> {
   const source = element.dataset.plantumlSource;
-  if (source === undefined) return;
+  if (source === undefined || element.hasAttribute('data-plantuml-rendered')) return;
 
   element.dataset.plantumlRendered = 'pending';
   try {
@@ -61,7 +65,11 @@ async function renderElement(
     const detail = error instanceof Error ? error.message : String(error);
     element.textContent = `PlantUML rendering failed: ${detail}`;
     element.dataset.plantumlRendered = 'error';
+    return;
   }
+
+  const svg = element.querySelector('svg');
+  if (svg) attachDiagramViewer(element, svg);
 }
 
 async function renderWithPlantUmlCore(source: string): Promise<string> {
@@ -73,4 +81,3 @@ async function renderWithPlantUmlCore(source: string): Promise<string> {
     });
   });
 }
-import { sanitizeSvg } from './sanitizeSvg.js';
